@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="训练记录">
+<meta name="theme-color" content="#f6f5f2">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>训练记录</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1f;--sub:#6e6e73;--line:#e6e4df;--acc:#2f6f5e;--up:#2f7d32;--down:#b3541e;--chip:#f0eee9;--warn:#e8a33d;--danger:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#141414;--card:#1f1f1f;--ink:#f2f2f2;--sub:#a0a0a5;--line:#333;--acc:#4fa98d;--up:#7bd389;--down:#f0a070;--chip:#2a2a2a;--danger:#f2817a}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(90px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 6px}
+.top h1{font-size:15px;font-weight:600;color:var(--sub);margin:0;letter-spacing:.05em}
+.icon-btn{border:0;background:none;color:var(--sub);font-size:15px;padding:6px 4px;cursor:pointer}
+.tabs{display:flex;gap:8px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.tab{flex:1;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 4px;text-align:center;cursor:pointer;color:var(--ink);font:inherit}
+.tab b{display:block;font-size:17px}.tab small{color:var(--sub);font-size:12px}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#fff}.tab.on small{color:#e6f2ee}
+.sug{display:inline-block;font-size:10px;background:var(--warn);color:#fff;border-radius:6px;padding:0 5px;margin-left:3px;vertical-align:2px}
+.head{margin:14px 2px 8px;display:flex;justify-content:space-between;align-items:baseline}
+.head h2{font-size:20px;margin:0}.head span{color:var(--sub);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
+.row1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.nm{font-size:17px;font-weight:600}.nm i{font-style:normal;color:var(--sub);font-size:13px;font-weight:400;margin-left:4px}
+.wt{font-size:22px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wt small{font-size:13px;font-weight:500;color:var(--sub)}
+.row2{display:flex;justify-content:space-between;align-items:center;margin-top:2px;color:var(--sub);font-size:14px}
+.d{font-size:12px;font-weight:600;padding:1px 7px;border-radius:8px;background:var(--chip)}
+.d.up{color:var(--up)}.d.down{color:var(--down)}
+.note{font-size:13px;color:var(--sub);margin-top:4px}
+.hist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hist span{font-size:12px;background:var(--chip);border-radius:7px;padding:2px 7px;color:var(--sub);font-variant-numeric:tabular-nums}
+.sec{font-size:13px;color:var(--sub);margin:22px 2px 4px;font-weight:600}
+.card.old{opacity:.85}
+.sess{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:6px 0;padding:10px 12px;cursor:pointer}
+.sess b{font-weight:600}.sess span{color:var(--sub);font-size:13px}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));border:0;background:var(--acc);color:#fff;font:600 17px/1 inherit;padding:15px 26px;border-radius:30px;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;z-index:9;white-space:nowrap}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:10px 14px;border-radius:12px;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.danger{color:var(--danger)}
+.bar{display:flex;gap:8px;margin:12px 0}.bar .btn{flex:1}
+.empty{text-align:center;color:var(--sub);padding:40px 10px}
+label.f{display:block;font-size:13px;color:var(--sub);margin:10px 2px 4px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+textarea{min-height:180px;font-size:14px}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
+.ex .r{display:flex;gap:8px;align-items:center}
+.ex .nmi{font-weight:600;font-size:17px;border:0;padding:4px 0;background:transparent;flex:1}
+.ex .del{border:0;background:none;color:var(--sub);font-size:22px;line-height:1;padding:2px 6px;cursor:pointer}
+.ex .last{font-size:12px;color:var(--sub);margin:0 0 8px}
+.ex .g{display:grid;grid-template-columns:1.3fr .7fr 1fr;gap:6px}
+.ex .g div small{display:block;font-size:11px;color:var(--sub);margin:0 0 2px 2px}
+.ex .nt{margin-top:6px;font-size:14px;padding:7px 10px}
+.toast{position:fixed;left:50%;top:calc(20px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:20px;font-size:14px;z-index:20}
+.tip{font-size:13px;color:var(--sub);background:var(--chip);border-radius:10px;padding:10px 12px;margin:10px 0}
+</style></head><body>
+<div class="wrap" id="app"></div>
+<datalist id="names"></datalist>
+<script>
+"use strict";
+// ---------- 配置（与电脑端 _engine/设置.json 一致） ----------
+const ROT=["胸肩","背臂","臀腿"];
+const ALIAS={"臀冲":"臀推","大剪刀单臂下拉":"大剪刀下拉","蝴蝶机反飞鸟":"反飞鸟","后踢腿":"器械后踢腿"};
+const PARTS={"跪姿俯卧撑":"胸肩","坐姿推肩":"胸肩","哑铃飞鸟":"胸肩","杠铃提拉":"胸肩","反飞鸟":"胸肩","坐姿推胸":"胸肩","蝴蝶机夹胸":"胸肩","弹力带肩外展":"胸肩","对握高位下拉":"背臂","大剪刀下拉":"背臂","器械俯身划船":"背臂","绳索下拉":"背臂","二头弯举":"背臂","坐姿划船":"背臂","高位单臂划船":"背臂","直臂下压":"背臂","二头锤举":"背臂","开肘划船":"背臂","直杆下压":"背臂","器械深蹲":"臀腿","早安式":"臀腿","臀推":"臀腿","山羊挺身":"臀腿","髋外展":"臀腿","器械后踢腿":"臀腿","夹腿":"臀腿","靠墙静蹲":"臀腿","器械卷腹":"核心"};
+const KEY="gymlog.v1", DRAFT="gymlog.draft.v1";
+
+// ---------- 工具 ----------
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>(+n).toString();
+const canon=n=>ALIAS[n]||n;
+const pad=n=>String(n).padStart(2,"0");
+const todayStr=()=>{const t=new Date();return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`};
+const label=d=>{const[,m,dd]=d.split("-");return (+m)+"."+(+dd)};
+const md=d=>{const[,m,dd]=d.split("-");return (+m)+"月"+(+dd)+"日"};
+const ago=d=>{const t=new Date();t.setHours(0,0,0,0);const n=Math.round((t-new Date(d+"T00:00:00"))/864e5);return n<=0?"今天":n===1?"昨天":n+" 天前"};
+function parseW(w){ // "20-35" / "22.5–30kg" / "5" → {min,max}；非数字返回 null
+  const m=String(w??"").replace(/\s|kg|KG|公斤/g,"").match(/^(\d+(?:\.\d+)?)(?:[-–~～至](\d+(?:\.\d+)?))?$/);
+  return m?{min:+m[1],max:+(m[2]??m[1])}:null;
+}
+const wDisp=w=>{const p=parseW(w);return p?(p.min===p.max?fmt(p.max):fmt(p.min)+"–"+fmt(p.max)):null};
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),1800)}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+
+// ---------- 数据 ----------
+let DB=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{v:1,sessions:[]}}catch(e){return {v:1,sessions:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(DB))}
+const sorted=()=>[...DB.sessions].sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
+const partOf=(name,s)=>PARTS[canon(name)]||s.part;
+function inferPart(items){
+  const c={};items.forEach(i=>{const p=PARTS[canon(i.name)];if(p&&p!=="核心")c[p]=(c[p]||0)+1});
+  return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||"其他";
+}
+
+// ---------- 文本导入/导出（与 健身记录.docx 格式一致） ----------
+function parseText(txt){
+  const lines=txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const raw=[];let cur=null;const bad=[];
+  for(const line of lines){
+    const dm=line.match(/^(?:(\d{4})[.\-/年])?(\d{1,2})[.月/\-](\d{1,2})日?$/);
+    if(dm){cur={y:dm[1]?+dm[1]:null,m:+dm[2],d:+dm[3],items:[]};raw.push(cur);continue}
+    const it=cur&&parseItem(line);
+    if(it)cur.items.push(it);else bad.push(line);
+  }
+  // 年份：没写年份时，按顺序推断，跨年时自动 +1，并让最后一次不晚于今天
+  let roll=0,lastM=null;raw.forEach(r=>{if(lastM!==null&&r.m<lastM)roll++;lastM=r.m;r.roll=roll});
+  const now=new Date(),last=raw[raw.length-1];
+  let endY=now.getFullYear();
+  if(last&&(last.m>now.getMonth()+1||(last.m===now.getMonth()+1&&last.d>now.getDate())))endY--;
+  const sessions=raw.filter(r=>r.items.length).map(r=>{
+    const y=r.y??(endY-(roll-r.roll));
+    return {id:uid(),date:`${y}-${pad(r.m)}-${pad(r.d)}`,part:inferPart(r.items),items:r.items};
+  });
+  return {sessions,bad};
+}
+function parseItem(line){
+  const s=line.replace(/^\s*\d+\s*[.、．]\s*/,"");
+  const m=s.match(/^(.+?)\s*[：:]\s*(.*)$/);if(!m)return null;
+  const name=m[1].trim(),rest=m[2];
+  const parens=[...rest.matchAll(/[（(]([^）)]*)[）)]/g)].map(x=>x[1]);
+  const main=rest.replace(/[（(][^）)]*[）)]/g,"").trim();
+  const ms=main.match(/(\d+)\s*组/);
+  let reps=null;
+  if(main.includes("/"))reps=main.split("/").slice(1).join("/").trim();
+  else if(ms)reps=main.slice(ms.index+ms[0].length).replace(/^[\s×x*]+/,"").trim()||null;
+  if(reps)reps=reps.replace(/\s*个$/,"");
+  let w="";const notes=[];
+  for(const p of parens){
+    const k=p.match(/^\s*(\d+(?:\.\d+)?)\s*(?:[-–~～至]\s*(\d+(?:\.\d+)?))?\s*kg\s*$/i);
+    if(k&&!w)w=k[2]?`${k[1]}-${k[2]}`:k[1];else notes.push(p.trim());
+  }
+  return {name,sets:ms?+ms[1]:null,reps,w,note:notes.join("；")};
+}
+function exportText(){
+  return sorted().map(s=>{
+    const lines=s.items.map((i,k)=>{
+      const p=parseW(i.w);
+      let t=`${k+1}. ${i.name}：`;
+      if(i.sets)t+=`${i.sets} 组`;
+      if(i.reps)t+=` / ${i.reps}${/\d$/.test(i.reps)?" 个":""}`;
+      if(p)t+=`（${i.w.replace(/\s|kg/gi,"")}kg）`;else if(i.w)t+=`（${i.w}）`;
+      if(i.note)t+=`（${i.note}）`;
+      return t;
+    });
+    return [label(s.date),...lines].join("\n");
+  }).join("\n");
+}
+
+// ---------- 首页 ----------
+let curPart=null;
+function buildHist(){ // 动作 → [{s,i}] 新→旧
+  const H={};sorted().forEach(s=>s.items.forEach(i=>{(H[canon(i.name)]=H[canon(i.name)]||[]).push({s,i})}));
+  Object.values(H).forEach(a=>a.reverse());return H;
+}
+function lastOf(p){return sorted().reverse().find(s=>s.part===p)}
+function suggest(){
+  const S=sorted();if(!S.length)return ROT[0];
+  const lp=S[S.length-1].part;return ROT.includes(lp)?ROT[(ROT.indexOf(lp)+1)%ROT.length]:ROT[0];
+}
+function card(H,name,before){
+  const h=H[name].filter(x=>x.s.date<=before),top=h[0],prev=h[1],i=top.i;
+  const w=wDisp(i.w),pw=prev&&parseW(prev.i.w),cw=parseW(i.w);
+  let delta="";
+  if(pw&&cw){const df=cw.max-pw.max;delta=df>0?`<span class="d up">↑ ${fmt(+df.toFixed(2))} kg</span>`:df<0?`<span class="d down">↓ ${fmt(+(-df).toFixed(2))} kg</span>`:`<span class="d">持平</span>`}
+  const old=top.s.date<before;
+  const sr=[i.sets?i.sets+" 组":"",i.reps?"× "+i.reps:""].filter(Boolean).join(" ");
+  const hist=h.slice(1,5).map(x=>`<span>${label(x.s.date)}　${esc(wDisp(x.i.w)??(x.i.w||x.i.note||"-"))}${parseW(x.i.w)?" kg":""}　${x.i.sets??""}×${esc(x.i.reps??"")}</span>`).join("");
+  return `<div class="card${old?" old":""}"><div class="row1"><div class="nm">${esc(name)}${i.name!==name?`<i>(${esc(i.name)})</i>`:""}</div>
+   <div class="wt">${w!=null?esc(w)+" <small>kg</small>":`<small>${esc(i.w||i.note||"未记重量")}</small>`}</div></div>
+   <div class="row2"><span>${esc(sr)}${old?"　· 上次做："+label(top.s.date):""}</span>${delta}</div>
+   ${i.note&&(w!=null||i.w)?`<div class="note">${esc(i.note)}</div>`:""}
+   ${hist?`<div class="hist">${hist}</div>`:""}</div>`;
+}
+function home(){
+  const S=sorted(),H=buildHist(),sug=suggest();
+  const parts=[...ROT,...[...new Set(S.map(s=>s.part))].filter(p=>!ROT.includes(p))].filter(p=>lastOf(p));
+  const draft=localStorage.getItem(DRAFT);
+  let html=`<div class="top"><h1>训练记录</h1><button class="icon-btn" data-go="data">导入 / 备份</button></div>`;
+  if(!S.length){
+    html+=`<div class="empty">还没有记录<br><br><button class="btn" data-go="data">导入以前的记录</button></div>`;
+  }else{
+    if(!curPart||!parts.includes(curPart))curPart=parts.includes(sug)?sug:parts[0];
+    html+=`<div class="tabs">`+parts.map(p=>`<button class="tab${p===curPart?" on":""}" data-tab="${esc(p)}"><b>${esc(p)}${p===sug?'<span class="sug">下次</span>':""}</b><small>上次 ${label(lastOf(p).date)}</small></button>`).join("")+`</div>`;
+    const L=lastOf(curPart),names=[...new Set(L.items.map(i=>canon(i.name)))];
+    const others=Object.keys(H).filter(n=>!names.includes(n)&&H[n].some(x=>partOf(x.i.name,x.s)===curPart)).sort((a,b)=>H[b][0].s.date.localeCompare(H[a][0].s.date));
+    html+=`<div class="head"><h2>上次${esc(curPart)} · ${md(L.date)}</h2><span>${ago(L.date)} · ${names.length} 个动作</span></div>`;
+    html+=names.map(n=>card(H,n,L.date)).join("");
+    if(others.length)html+=`<div class="sec">${esc(curPart)}其他做过的动作</div>`+others.map(n=>card(H,n,"9999")).join("");
+    html+=`<div class="sec">全部训练记录（点开可修改）</div>`+[...S].reverse().map(s=>`<div class="sess" data-edit="${s.id}"><b>${label(s.date)} ${esc(s.part)}</b><span>${s.items.length} 个动作 ›</span></div>`).join("");
+  }
+  html+=`<button class="fab" data-go="new">${draft?"继续记录（未保存）":"＋ 记录今天训练"}</button>`;
+  $("#app").innerHTML=html;
+}
+
+// ---------- 记录 / 修改 ----------
+let ED=null; // {id|null, date, part, items}
+function lastHint(name,beforeDate,skipId){
+  const n=canon(name);
+  const hit=sorted().reverse().find(s=>s.id!==skipId&&s.date<=beforeDate&&s.items.some(i=>canon(i.name)===n));
+  if(!hit)return "";
+  const i=hit.items.find(i=>canon(i.name)===n),w=wDisp(i.w);
+  return `上次 ${label(hit.date)}：${w?w+" kg":(i.w||"未记重量")}　${i.sets??""}×${i.reps??""}${i.note?"　"+i.note:""}`;
+}
+function prefill(part){
+  const L=lastOf(part);
+  return L?L.items.map(i=>({name:i.name,w:i.w,sets:i.sets,reps:i.reps,note:i.note})):[{name:"",w:"",sets:"",reps:"",note:""}];
+}
+function startNew(){
+  const d=localStorage.getItem(DRAFT);
+  if(d){try{ED=JSON.parse(d)}catch(e){ED=null}}
+  if(!ED){const p=suggest();ED={id:null,date:todayStr(),part:p,items:prefill(p)}}
+  editor();
+}
+function startEdit(id){
+  const s=DB.sessions.find(s=>s.id===id);if(!s)return;
+  ED=JSON.parse(JSON.stringify(s));editor();
+}
+function keepDraft(){if(ED&&!ED.id)localStorage.setItem(DRAFT,JSON.stringify(ED))}
+function editor(){
+  const names=[...new Set([...Object.keys(PARTS),...DB.sessions.flatMap(s=>s.items.map(i=>i.name))])];
+  $("#names").innerHTML=names.map(n=>`<option value="${esc(n)}">`).join("");
+  const partOpts=[...ROT,"其他"];if(!partOpts.includes(ED.part))partOpts.push(ED.part);
+  let h=`<div class="top"><h1>${ED.id?"修改记录":"记录今天训练"}</h1><button class="icon-btn" data-act="cancel">取消</button></div>
+   <div style="display:flex;gap:8px"><div style="flex:1.2"><label class="f">日期</label><input type="date" id="e-date" value="${ED.date}"></div>
+   <div style="flex:1"><label class="f">部位</label><select id="e-part">${partOpts.map(p=>`<option${p===ED.part?" selected":""}>${esc(p)}</option>`).join("")}</select></div></div>
+   ${ED.id?"":`<div class="tip">已按上次${esc(ED.part)}的内容预填好了，练完把变了的数字改掉就行；没做的动作点右边 × 删掉。换部位会重新预填。</div>`}
+   <div id="e-list">`;
+  ED.items.forEach((i,k)=>{
+    h+=`<div class="ex" data-k="${k}"><div class="r"><input class="nmi" list="names" placeholder="动作名称" data-f="name" value="${esc(i.name)}"><button class="del" data-del="${k}" aria-label="删除">×</button></div>
+     <div class="last">${esc(lastHint(i.name,ED.date,ED.id))}</div>
+     <div class="g"><div><small>重量 kg（如 20-35）</small><input data-f="w" inputmode="decimal" value="${esc(i.w??"")}"></div>
+     <div><small>组数</small><input data-f="sets" inputmode="numeric" value="${esc(i.sets??"")}"></div>
+     <div><small>每组次数</small><input data-f="reps" value="${esc(i.reps??"")}" placeholder="10-15"></div></div>
+     <input class="nt" data-f="note" placeholder="备注（档位、座位等）" value="${esc(i.note??"")}"></div>`;
+  });
+  h+=`</div><div class="bar"><button class="btn" data-act="add">＋ 加一个动作</button></div>
+   <div class="bar"><button class="btn pri" data-act="save">保存</button></div>
+   ${ED.id?`<div class="bar"><button class="btn danger" data-act="remove">删除这次记录</button></div>`:""}`;
+  $("#app").innerHTML=h;scrollTo(0,0);
+}
+function readEditor(){
+  ED.date=$("#e-date").value||ED.date;
+  document.querySelectorAll(".ex").forEach(el=>{
+    const i=ED.items[+el.dataset.k];
+    el.querySelectorAll("[data-f]").forEach(inp=>{const f=inp.dataset.f;let v=inp.value.trim();if(f==="sets")v=v?+v.replace(/\D/g,"")||null:null;i[f]=v});
+  });
+}
+
+// ---------- 导入 / 备份 ----------
+function dataPage(){
+  const n=DB.sessions.length;
+  $("#app").innerHTML=`<div class="top"><h1>导入 / 备份</h1><button class="icon-btn" data-go="home">返回</button></div>
+  <div class="sec">备份（复制出来，粘贴到 Word 或备忘录）</div>
+  <div class="tip">记录只保存在这台手机的这个 App 里。建议隔一段时间备份一次，格式和你的「健身记录.docx」一样，可以直接贴进去。</div>
+  <div class="bar"><button class="btn pri" data-act="share">${navigator.share?"分享 / 复制备份":"复制备份"}</button></div>
+  <textarea id="exp" readonly>${esc(exportText())}</textarea>
+  <div class="sec">导入（粘贴 Word 里的记录）</div>
+  <div class="tip">格式：先一行日期（如 11.26），下面一行一个动作，如「坐姿推胸：5 组 / 10-15 个（22.5-30kg）」。同一天已有的记录会被替换。</div>
+  <textarea id="imp" placeholder="把记录粘贴到这里"></textarea>
+  <div class="bar"><button class="btn pri" data-act="import">导入</button></div>
+  <div class="sec">共 ${n} 次训练</div>
+  ${n?`<div class="bar"><button class="btn danger" data-act="wipe">清空全部记录</button></div>`:""}`;
+}
+
+// ---------- 事件 ----------
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("[data-tab],[data-go],[data-edit],[data-del],[data-act]");if(!t)return;
+  if(t.dataset.tab){curPart=t.dataset.tab;home();return}
+  if(t.dataset.go==="home")return home();
+  if(t.dataset.go==="data")return dataPage();
+  if(t.dataset.go==="new")return startNew();
+  if(t.dataset.edit)return startEdit(t.dataset.edit);
+  if(t.dataset.del){readEditor();ED.items.splice(+t.dataset.del,1);keepDraft();return editor()}
+  const a=t.dataset.act;
+  if(a==="add"){readEditor();ED.items.push({name:"",w:"",sets:"",reps:"",note:""});keepDraft();editor();
+    const all=document.querySelectorAll(".nmi");all[all.length-1].focus();return}
+  if(a==="cancel"){
+    if(!ED.id&&!confirm("放弃这次还没保存的记录？"))return;
+    if(!ED.id)localStorage.removeItem(DRAFT);ED=null;return home();
+  }
+  if(a==="save"){
+    readEditor();ED.items=ED.items.filter(i=>i.name);
+    if(!ED.items.length)return toast("至少填一个动作");
+    if(ED.id){const k=DB.sessions.findIndex(s=>s.id===ED.id);DB.sessions[k]=ED}
+    else{ED.id=uid();DB.sessions.push(ED);localStorage.removeItem(DRAFT)}
+    save();curPart=ED.part;ED=null;home();scrollTo(0,0);return toast("已保存")}
+  if(a==="remove"){if(!confirm("确定删除这次记录？"))return;
+    DB.sessions=DB.sessions.filter(s=>s.id!==ED.id);save();ED=null;home();return toast("已删除")}
+  if(a==="share"){const txt=exportText();
+    if(navigator.share){try{await navigator.share({title:"训练记录备份",text:txt})}catch(err){}return}
+    try{await navigator.clipboard.writeText(txt);toast("已复制")}catch(err){$("#exp").select();toast("请长按选择复制")}return}
+  if(a==="import"){
+    const {sessions,bad}=parseText($("#imp").value);
+    if(!sessions.length)return toast("没读到记录，检查一下格式");
+    const dates=new Set(sessions.map(s=>s.date));
+    DB.sessions=DB.sessions.filter(s=>!dates.has(s.date)).concat(sessions);save();
+    alert(`导入了 ${sessions.length} 次训练（${label(sessions[0].date)} – ${label(sessions[sessions.length-1].date)}）`+(bad.length?`\n\n以下 ${bad.length} 行没读懂，已跳过：\n`+bad.slice(0,10).join("\n"):""));
+    return home()}
+  if(a==="wipe"){if(!confirm("清空全部记录？建议先备份。"))return;if(!confirm("真的清空？无法恢复。"))return;
+    DB.sessions=[];save();localStorage.removeItem(DRAFT);return home()}
+});
+document.addEventListener("input",e=>{
+  if(!ED)return;
+  if(e.target.id==="e-part"){readEditor();ED.part=e.target.value;if(!ED.id)ED.items=prefill(ED.part);keepDraft();return editor()}
+  if(e.target.closest(".ex")||e.target.id==="e-date"){readEditor();keepDraft()}
+});
+document.addEventListener("change",e=>{ // 动作名改完后刷新“上次”提示
+  if(ED&&(e.target.dataset?.f==="name"||e.target.id==="e-date")){readEditor();
+    document.querySelectorAll(".ex").forEach(el=>{el.querySelector(".last").textContent=lastHint(ED.items[+el.dataset.k].name,ED.date,ED.id)})}
+});
+
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js");
+home();
+</script></body></html>
